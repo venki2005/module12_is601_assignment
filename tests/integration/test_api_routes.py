@@ -162,13 +162,13 @@ def test_calculations_error_handling_and_isolation(fastapi_server, registered_us
     unauth = requests.get(f"{fastapi_server}calculations")
     assert unauth.status_code == 401
 
-    # 2. Division by zero -> 400
+    # 2. Division by zero -> 422 (caught by Pydantic schema validator)
     div_zero = requests.post(
         f"{fastapi_server}calculations",
         json={"type": "division", "inputs": [25, 0]},
         headers=headers_user1
     )
-    assert div_zero.status_code == 400
+    assert div_zero.status_code == 422
 
     # 3. Unsupported operation type -> 422
     invalid_type = requests.post(
