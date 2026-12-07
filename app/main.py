@@ -202,13 +202,16 @@ def update_calculation(
         raise HTTPException(status_code=404, detail="Calculation not found.")
 
     if calculation_update.inputs is not None:
-        calculation.inputs = calculation_update.inputs
-        calculation.result = calculation.get_result()
-    calculation.updated_at = datetime.utcnow()
-    db.commit()
-    db.refresh(calculation)
-    return calculation
-
+        try:
+            calculation.inputs = calculation_update.inputs
+            calculation.result = calculation.get_result()
+            calculation.updated_at = datetime.now(timezone.utc)
+            db.commit()
+            db.refresh(calculation)
+            return calculation
+        except ValueError as e:
+            db.rollback()
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) 
 # Delete a Calculation
 @app.delete("/calculations/{calc_id}", status_code=status.HTTP_204_NO_CONTENT, tags=["calculations"])
 def delete_calculation(
